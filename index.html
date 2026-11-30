@@ -101,6 +101,13 @@
   body[data-bg-pattern="suns"]::before{ background-size: 140px 140px; background-position: 0 0; opacity:.85; }
   body[data-bg-pattern="suns"]::after{ background-size: 220px 220px; background-position: 60px 80px; opacity:.5; transform:scale(1.3); }
 
+  /* Night: soft monotone stars, white and pale grey only. */
+  body[data-bg-pattern="nightstars"]::before, body[data-bg-pattern="nightstars"]::after{
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M18 11 L19.1 14.9 L23 16 L19.1 17.1 L18 21 L16.9 17.1 L13 16 L16.9 14.9 Z' fill='%23eef3fa' opacity='0.9'/%3E%3Cpath d='M78 26.5 L78.77 29.23 L81.5 30 L78.77 30.77 L78 33.5 L77.23 30.77 L74.5 30 L77.23 29.23 Z' fill='%23c9d4e3' opacity='0.8'/%3E%3Cpath d='M46 69.8 L46.924 73.076 L50.2 74 L46.924 74.924 L46 78.2 L45.076 74.924 L41.8 74 L45.076 73.076 Z' fill='%23eef3fa' opacity='0.75'/%3E%3Cpath d='M102 93 L102.66 95.34 L105 96 L102.66 96.66 L102 99 L101.34 96.66 L99 96 L101.34 95.34 Z' fill='%23c9d4e3' opacity='0.7'/%3E%3Cpath d='M14 101.4 L14.572 103.428 L16.6 104 L14.572 104.572 L14 106.6 L13.428 104.572 L11.4 104 L13.428 103.428 Z' fill='%23dfe6f0' opacity='0.6'/%3E%3Ccircle cx='58' cy='12' r='1.1' fill='%23eef3fa' opacity='0.8'/%3E%3Ccircle cx='100' cy='58' r='0.9' fill='%23eef3fa' opacity='0.7'/%3E%3Ccircle cx='30' cy='46' r='0.8' fill='%23eef3fa' opacity='0.6'/%3E%3Ccircle cx='88' cy='110' r='1.2' fill='%23eef3fa' opacity='0.7'/%3E%3Ccircle cx='66' cy='96' r='0.7' fill='%23eef3fa' opacity='0.5'/%3E%3Ccircle cx='6' cy='64' r='1' fill='%23eef3fa' opacity='0.6'/%3E%3Ccircle cx='112' cy='10' r='0.8' fill='%23eef3fa' opacity='0.6'/%3E%3C/svg%3E");
+  }
+  body[data-bg-pattern="nightstars"]::before{ background-size: 140px 140px; background-position: 0 0; opacity:.6; }
+  body[data-bg-pattern="nightstars"]::after{ background-size: 230px 230px; background-position: 70px 90px; opacity:.35; transform:scale(1.3); }
+
   @media not (prefers-reduced-motion: reduce){
     body[data-bg-pattern]::before{ animation: sparkleTwinkle 5s ease-in-out infinite; }
     body[data-bg-pattern]::after{ animation: sparkleTwinkle 7s ease-in-out infinite 1.5s; }
@@ -1042,7 +1049,7 @@
     sage:     { label: "Sage",        accent: "#4f7a5a", focusRing: "#3c6a48", bg: "#f1f5ef", card: "#fbfdfa", text: "#253226", muted: "#5b6b5c", muted2: "#627262", border: "#d7e3d4", track: "#e3ece0", bgPattern: "leaves", colors: ["#5f8f6a", "#8aa36b", "#4f8a86", "#a39264"] },
     lavender: { label: "Lavender",    accent: "#6d5a9c", focusRing: "#5a4889", bg: "#f5f2fa", card: "#fdfcff", text: "#2d2640", muted: "#665c7d", muted2: "#6c6283", border: "#e2dcef", track: "#ebe6f4", bgPattern: "stars", colors: ["#7d68b0", "#a084c4", "#6a7fb8", "#b07aa8"] },
     peach:    { label: "Peach",       accent: "#a5583a", focusRing: "#8f4a2f", bg: "#fdf4ee", card: "#fffbf8", text: "#3d2a22", muted: "#76584b", muted2: "#7b5e50", border: "#f0ddd0", track: "#f7e7dc", bgPattern: "suns", colors: ["#d07a55", "#c99a5b", "#b8696f", "#8f9a6a"] },
-    night:    { label: "Night",       accent: "#9db8d9", onAccent: "#121821", focusRing: "#bcd3ee", bg: "#16181d", card: "#1f2229", text: "#e8e6e1", muted: "#a9adb6", muted2: "#9da1aa", border: "#33373f", track: "#2a2e36", danger: "#e0a172", dark: true, colors: ["#7fa6d1", "#c9a46b", "#82b394", "#b199cf"] }
+    night:    { bgPattern: "nightstars", label: "Night",       accent: "#9db8d9", onAccent: "#121821", focusRing: "#bcd3ee", bg: "#16181d", card: "#1f2229", text: "#e8e6e1", muted: "#a9adb6", muted2: "#9da1aa", border: "#33373f", track: "#2a2e36", danger: "#e0a172", dark: true, colors: ["#7fa6d1", "#c9a46b", "#82b394", "#b199cf"] }
   };
   function applyColorTheme(key){
     const theme = COLOR_THEMES[key] || COLOR_THEMES.mixed;
@@ -1093,7 +1100,7 @@
   // New blocks default to just today; routines are opted into in the form.
   function mkBlock(title, categoryId, start, duration, isBuffer, subtasks){
     return {
-      id: uid("blk"), title, categoryId, start, duration,
+      id: uid("blk"), title, categoryId, start, duration, anytime: start == null,
       isBuffer: !!isBuffer, subtasks: subtasks || [],
       status: "pending",
       repeat: "once", date: todayStr(), days: []
@@ -1271,6 +1278,7 @@
     state.blocks = state.blocks.filter(b => !(b.repeat === "once" && b.date && b.date < today));
     state.blocks.forEach(b => {
       if (b.baseStart !== undefined){ b.start = b.baseStart; b.duration = b.baseDuration; delete b.baseStart; delete b.baseDuration; }
+      if (b.anytime) b.start = null;
       b.status = "pending"; (b.subtasks || []).forEach(s => { s.done = false; });
     });
     state.todos = state.todos.filter(t => !t.done);
@@ -1306,25 +1314,26 @@
     if (!cat.name) return "";
     return '<span class="cat-chip" style="color:' + readableChipText(cat.color) + '; background:color-mix(in srgb, ' + cat.color + ' 16%, transparent); border-color:' + cat.color + ';">' + cat.icon + ' ' + escapeHtml(cat.name) + '</span>';
   }
-  function sortedBlocks(){ return state.blocks.filter(blockIsToday).sort((a,b) => a.start - b.start); }
+  // Anytime tasks have no start time until you tap Start; nothing ever moves by itself.
+  const isAnytime = (b) => b.start == null;
+  // Anytime tasks first, in the order you added them (they stay put even once started),
+  // then tasks with a set time, in time order.
+  function sortedBlocks(){
+    const today = state.blocks.filter(blockIsToday);
+    return today.filter(b => b.anytime).concat(today.filter(b => !b.anytime).sort((a, b) => a.start - b.start));
+  }
 
+  // The task you're on: the most recently started one that isn't finished.
   function getCurrentBlock(){
-    for (const b of sortedBlocks()){
-      if (b.status === "pending" && state.simNow >= b.start) return b;
-    }
-    return null;
+    let cur = null;
+    sortedBlocks().forEach(b => {
+      if (b.status === "pending" && !isAnytime(b) && state.simNow >= b.start && (!cur || b.start >= cur.start)) cur = b;
+    });
+    return cur;
   }
-  function getNextUpcoming(){
-    const cur = getCurrentBlock();
-    const list = sortedBlocks();
-    if (cur){
-      const idx = list.findIndex(b => b.id === cur.id);
-      for (let i = idx+1; i < list.length; i++) if (list[i].status === "pending") return list[i];
-      return null;
-    }
-    for (const b of list) if (b.status === "pending") return b;
-    return null;
-  }
+  function nextAnytime(){ return sortedBlocks().find(b => isAnytime(b) && b.status === "pending") || null; }
+  function nextTimed(){ return sortedBlocks().find(b => !isAnytime(b) && b.status === "pending" && b.start > state.simNow) || null; }
+  function getNextUpcoming(){ return nextTimed() || nextAnytime(); }
 
   // Starting early, adding time or pushing later only changes today for a
   // repeating task: its usual time is kept and restored at the next new day.
@@ -1334,7 +1343,7 @@
   function shiftBlocksFrom(pointMinutes, deltaMinutes, excludeIds){
     excludeIds = excludeIds || new Set();
     sortedBlocks().forEach(b => {
-      if (!excludeIds.has(b.id) && b.start >= pointMinutes) b.start += deltaMinutes;
+      if (!excludeIds.has(b.id) && !isAnytime(b) && b.start >= pointMinutes) b.start += deltaMinutes;
     });
   }
 
@@ -1398,7 +1407,7 @@
       }
       const toSchedule = [];
       sortedBlocks().forEach(b => {
-        if (b.status === "done") return;
+        if (b.status === "done" || isAnytime(b)) return;
         const cat = catFor(b);
         const startDate = minutesToRealDate(b.start);
         if (startDate) toSchedule.push({
@@ -1427,7 +1436,7 @@
     if (LocalNotifications || typeof Notification === "undefined" || Notification.permission !== "granted") return;
     if (document.visibilityState !== "hidden") return;
     sortedBlocks().forEach(b => {
-      if (b.status === "done") return;
+      if (b.status === "done" || isAnytime(b)) return;
       const startKey = b.id + ":start";
       const endKey = b.id + ":end";
       if (!webNotifiedKeys.has(startKey) && state.simNow >= b.start && state.simNow < b.start + 1){
@@ -1596,30 +1605,23 @@
     });
   }
 
-  // Start any task right now. Anything already due but not done moves to
-  // just after it; later tasks only shift if they would overlap.
+  // Start a task now. Nothing else moves: an Anytime task that was running just goes back
+  // into your list, and tasks with a set time stay at their time.
   function startBlockNow(b){
     if (!b || b.status !== "pending") return;
     const before = state.blocks.map(x => [x, x.start]);
-    const now = Math.round(state.simNow);
-    const others = sortedBlocks().filter(x => x.status === "pending" && x.id !== b.id);
-    const waiting = others.filter(x => x.start <= now);
-    [b].concat(others).forEach(todayOnly);
-    b.start = now;
-    let end = now + b.duration;
-    waiting.forEach(x => { x.start = end; end += x.duration; });
-    others.filter(x => !waiting.includes(x)).forEach(x => {
-      if (x.start < end) x.start = end;
-      end = Math.max(end, x.start + x.duration);
-    });
+    const running = getCurrentBlock();
+    const paused = running && running !== b && running.anytime ? running : null;
+    if (!b.anytime) todayOnly(b);
+    if (paused) paused.start = null;
+    b.start = Math.round(state.simNow);
     commit();
-    const moved = waiting.length === 1 ? '"' + waiting[0].title + '" moved to after it.'
-      : waiting.length > 1 ? waiting.length + ' tasks moved to after it.' : '';
-    showNotice('Started "' + b.title + '". ' + moved, () => {
+    showNotice('Started "' + b.title + '".' + (paused ? ' "' + paused.title + '" is back in your list.' : ''), () => {
       before.forEach(([x, s]) => { x.start = s; });
       commit();
     });
   }
+
 
   // Delete: the card slides off over the red layer with a little puff, then
   // the gap closes so the list doesn't jump. Reduced motion just fades.
@@ -1834,15 +1836,24 @@
     const cur = getCurrentBlock();
 
     if (!cur){
-      const next = getNextUpcoming();
-      if (next){
-        const cat = catFor(next);
+      const any = nextAnytime(), timed = nextTimed();
+      const label = (b) => '<strong>' + escapeHtml(b.title) + '</strong>' + (catFor(b).name && state.features.categories ? ' (' + catFor(b).icon + ' ' + escapeHtml(catFor(b).name) + ')' : '');
+      const startBtn = (b) => '<div class="focus-actions"><button type="button" class="ghost-btn" data-action="start-now" data-id="' + b.id + '">' + w("startNow") + '</button></div>';
+      if (any){
+        el.innerHTML =
+          '<div class="focus-empty">' +
+            '<p>Ready when you are.</p>' +
+            '<p class="next-line">' + w("nextUp") + ': ' + label(any) + ', about ' + fmtDuration(any.duration) + '.</p>' +
+            startBtn(any) +
+            (timed ? '<p class="next-line">Later: ' + label(timed) + ' at ' + fmtClock(timed.start) + '.</p>' : '') +
+            focusLaunchHtml() +
+          '</div>' + lowCapacityLinkHtml();
+      } else if (timed){
         el.innerHTML =
           '<div class="focus-empty">' +
             '<p>Nothing planned right now. This is free time.</p>' +
-            '<p class="next-line">' + w("nextUp") + ': <strong>' + escapeHtml(next.title) + '</strong>' + (cat.name && state.features.categories ? ' (' + cat.icon + ' ' + escapeHtml(cat.name) + ')' : '') + ' at ' + fmtClock(next.start) + '.</p>' +
-            '<div class="focus-actions"><button type="button" class="ghost-btn" data-action="start-now" data-id="' + next.id + '">' + w("startNow") + '</button></div>' +
-            focusLaunchHtml() +
+            '<p class="next-line">' + w("nextUp") + ': ' + label(timed) + ' at ' + fmtClock(timed.start) + '.</p>' +
+            startBtn(timed) + focusLaunchHtml() +
           '</div>' + lowCapacityLinkHtml();
       } else if (sortedBlocks().length === 0){
         el.innerHTML = '<div class="focus-empty"><p>No tasks yet. Tap "+ New task" to add your first one.</p>' + focusLaunchHtml() + '</div>';
@@ -1942,7 +1953,7 @@
     // "Upcoming" is the default, expected state for most rows — a pill on
     // every single one just adds noise, so only call out states that are
     // actually informative (in progress, done, running late/over, skipped).
-    if (block.start > state.simNow) return null;
+    if (isAnytime(block) || block.start > state.simNow) return null;
     return { label: w("behind"), cls: "wait" };
   }
 
@@ -1990,7 +2001,7 @@
           '<div class="swipe-content' + (block.isBuffer ? " is-buffer" : "") + '" style="border-left-color:' + cat.color + ';">' +
             (miniTimer ? miniTimer : "") +
             '<div class="block-main">' +
-              '<p class="block-time"><span style="white-space:nowrap;">' + fmtClock(block.start) + ' to</span> <span style="white-space:nowrap;">' + fmtClock(block.start + block.duration) + '</span> <span class="block-dur">' + fmtDuration(block.duration) + '</span></p>' +
+              (isAnytime(block) ? '<p class="block-time">Anytime <span class="block-dur">about ' + fmtDuration(block.duration) + '</span></p>' : '<p class="block-time"><span style="white-space:nowrap;">' + fmtClock(block.start) + ' to</span> <span style="white-space:nowrap;">' + fmtClock(block.start + block.duration) + '</span> <span class="block-dur">' + fmtDuration(block.duration) + '</span></p>') +
               '<div class="block-top-line">' +
                 catChip(cat) +
                 '<p class="block-title">' + escapeHtml(block.title) + '</p>' +
@@ -2009,7 +2020,7 @@
           '</div>' +
         '</div>';
 
-      html += '<div class="tl-gap"><button type="button" data-action="insert-buffer" data-after="' + block.id + '" aria-label="Add a 5 minute break here" title="Add a 5 minute break">+ break</button></div>';
+      if (!isAnytime(block)) html += '<div class="tl-gap"><button type="button" data-action="insert-buffer" data-after="' + block.id + '" aria-label="Add a 5 minute break here" title="Add a 5 minute break">+ break</button></div>';
     });
 
     el.innerHTML = html || '<p style="color:var(--muted);font-size:13px;">No tasks yet. Tap "+ New task" to add one.</p>';
@@ -2870,7 +2881,7 @@
         : "You're in " + cur.title + ", " + fmtLong(Math.ceil(remaining)) + " left.");
     }
     const next = getNextUpcoming();
-    return clockPart + " " + (next ? w("nextUp") + ": " + next.title + " at " + fmtClock(next.start) + "." : "Nothing else planned today.");
+    return clockPart + " " + (next ? w("nextUp") + ": " + next.title + (isAnytime(next) ? ", whenever you're ready." : " at " + fmtClock(next.start) + ".") : "Nothing else planned today.");
   }
 
   function speakNow(){
@@ -3066,9 +3077,8 @@
     if (!title) return;
     const catId = state.lastCategoryId || (state.categories[0] ? state.categories[0].id : null);
     const cat = state.categories.find(c => c.id === catId);
-    const start = suggestedNewStart();
     const duration = (cat && cat.defaultMinutes) || 30;
-    state.blocks.push(mkBlock(title, catId, start, duration, false, []));
+    state.blocks.push(mkBlock(title, catId, null, duration, false, []));
     input.value = "";
     commit();
   });
@@ -3244,7 +3254,7 @@
     chosen.forEach(it => {
       const title = it.title.trim().slice(0, 120);
       if (it.dest === "timeline"){
-        const start = it.time != null ? it.time : suggestedNewStart();
+        const start = it.time != null ? it.time : null;
         const b = mkBlock(title, catId, start, it.duration || (cat && cat.defaultMinutes) || 30, false, []);
         state.blocks.push(b);
         blockIds.push(b.id);
@@ -3374,7 +3384,7 @@
   // so the rest of the day reflects an overrun instead of silently going stale.
   function reflowAfter(block, minutes){
     const point = block.start + block.duration;
-    sortedBlocks().forEach(b => { if (b.start >= point){ todayOnly(b); b.start += minutes; } });
+    sortedBlocks().forEach(b => { if (!isAnytime(b) && b.start >= point){ todayOnly(b); b.start += minutes; } });
   }
 
   /* ---------------------------------------------------------------------
@@ -3385,9 +3395,10 @@
   let formDismissedNudge = false;
   let formEditingId = null;
   let formIsBuffer = false;
+  let formWhen = "anytime";
 
   function suggestedNewStart(){
-    const list = sortedBlocks();
+    const list = sortedBlocks().filter(b => !isAnytime(b));
     if (!list.length) return Math.round(state.simNow / 5) * 5;
     const last = list[list.length - 1];
     return last.start + last.duration;
@@ -3425,6 +3436,7 @@
     formDays = block && block.days.length ? block.days.slice() : [new Date().getDay()];
     formEditingId = block ? block.id : null;
     formIsBuffer = block ? block.isBuffer : false;
+    formWhen = block && !block.anytime && !isAnytime(block) ? "time" : "anytime";
     formSubtasks = block && block.subtasks ? block.subtasks.map(s => ({...s})) : [];
     formCategoryId = block ? block.categoryId : (state.categories[0] ? state.categories[0].id : null);
     formDismissedNudge = false;
@@ -3436,7 +3448,7 @@
   function renderBlockDialog(block){
     const isEdit = !!block;
     const title = block ? block.title : "";
-    const startStr = fmtClock(block ? block.start : suggestedNewStart());
+    const startStr = fmtClock(block && !isAnytime(block) ? block.start : suggestedNewStart());
     const activeCat = state.categories.find(c => c.id === formCategoryId);
     const duration = block ? block.duration : (activeCat ? (activeCat.defaultMinutes || 30) : 30);
 
@@ -3454,9 +3466,11 @@
           '<select id="bd_category">' + catOptions + '</select>' +
         '</div>' +
         '<div id="bd_nudge"></div>' +
+        '<div class="field"><label>When</label>' + segHtml("bd_when", [["anytime", "Anytime"], ["time", "At a set time"]], formWhen, "when") +
+          '<p class="dialog-sub" style="margin:6px 0 0;">' + (formWhen === "anytime" ? 'No time to pick. Tap Start when you\'re ready.' : 'For things with a real time, like an appointment.') + '</p></div>' +
         '<div class="field-row">' +
-          '<div class="field"><label for="bd_start">Start time</label><input type="text" id="bd_start" value="' + startStr + '" placeholder="e.g. 9:30 AM" inputmode="text"><p id="bd_startError" style="margin:5px 0 0;font-size:11.5px;color:var(--danger-quiet);display:none;">Type a time like 9:30 AM or 14:30.</p></div>' +
-          '<div class="field"><label for="bd_duration">Duration</label><input type="text" id="bd_duration" value="' + duration + 'm" placeholder="e.g. 45m or 1h 30m" inputmode="text">' +
+          '<div class="field" id="bd_startField"' + (formWhen === "time" ? '' : ' hidden') + '><label for="bd_start">Start time</label><input type="text" id="bd_start" value="' + startStr + '" placeholder="e.g. 9:30 AM" inputmode="text"><p id="bd_startError" style="margin:5px 0 0;font-size:11.5px;color:var(--danger-quiet);display:none;">Type a time like 9:30 AM or 14:30.</p></div>' +
+          '<div class="field"><label for="bd_duration">How long, roughly</label><input type="text" id="bd_duration" value="' + duration + 'm" placeholder="e.g. 45m or 1h 30m" inputmode="text">' +
             '<div class="duration-chips" role="group" aria-label="Quick duration">' +
               [15, 30, 45, 60, 90].map(m =>
                 '<button type="button" class="duration-chip" data-min="' + m + '">' + (m >= 60 ? Math.floor(m / 60) + "h" + (m % 60 ? " " + (m % 60) + "m" : "") : m + "m") + '</button>'
@@ -3471,7 +3485,7 @@
             '<div class="field"><button type="button" class="text-btn" id="bd_addStepLink">+ Add a step</button></div>' +
             '<div id="bd_subtasks"></div>' +
             '<h3 style="font-size:13px;margin:16px 0 8px;color:var(--muted);">Extras (optional)</h3>' +
-            '<div class="checkbox-field bd-buffer-option">' +
+            '<div class="checkbox-field bd-buffer-option"' + (formWhen === "time" ? '' : ' hidden') + '>' +
               '<input type="checkbox" id="bd_addBuffer">' +
               '<label for="bd_addBuffer">Add a short break right after this task</label>' +
             '</div>' +
@@ -3499,7 +3513,7 @@
 
     document.getElementById("blockDialogInner").innerHTML =
       '<h2 id="blockDialogTitle">' + (isEdit ? (formIsBuffer ? "Edit break" : "Edit task") : "New task") + '</h2>' +
-      '<p class="dialog-sub">' + (formIsBuffer ? "Breaks are short pauses between tasks." : "Pick a category, name it and set when it starts. Everything else is optional.") + '</p>' +
+      '<p class="dialog-sub">' + (formIsBuffer ? "Breaks are short pauses between tasks." : "Name it. Everything else is optional.") + '</p>' +
       '<div class="field"><label for="bd_title">Title</label>' +
         '<input type="text" id="bd_title" value="' + escapeAttr(title) + '" placeholder="' + (formIsBuffer ? "Break" : "e.g. Write report") + '"></div>' +
       repeatFieldHtml() +
@@ -3537,6 +3551,16 @@
     });
 
     if (!formIsBuffer){
+      document.getElementById("bd_when").addEventListener("click", (e) => {
+        const b = e.target.closest("button[data-when]");
+        if (!b) return;
+        formWhen = b.dataset.when;
+        markActive(e.currentTarget, b);
+        document.getElementById("bd_startField").hidden = formWhen !== "time";
+        e.currentTarget.nextElementSibling.textContent = formWhen === "anytime" ? "No time to pick. Tap Start when you're ready." : "For things with a real time, like an appointment.";
+        const bufOpt = document.querySelector(".bd-buffer-option");
+        if (bufOpt) bufOpt.hidden = formWhen !== "time";
+      });
       document.getElementById("bd_category").addEventListener("change", (e) => {
         const cat = state.categories.find(c => c.id === e.target.value);
         if (cat) document.getElementById("bd_duration").value = (cat.defaultMinutes || 30) + "m";
@@ -3618,8 +3642,9 @@
   }
 
   function saveBlockForm(){
-    const startVal = parseTimeFlexible(document.getElementById("bd_start").value);
-    if (startVal === null){
+    const timed = formIsBuffer || formWhen === "time";
+    const startVal = timed ? parseTimeFlexible(document.getElementById("bd_start").value) : null;
+    if (timed && startVal === null){
       document.getElementById("bd_startError").style.display = "";
       document.getElementById("bd_start").focus();
       return;
@@ -3645,11 +3670,12 @@
     if (formEditingId){
       block = state.blocks.find(b => b.id === formEditingId);
       block.title = titleVal;
-      block.start = startVal;
+      if (timed){ block.start = startVal; block.anytime = false; }
+      else if (!block.anytime){ block.start = null; block.anytime = true; } // a running Anytime task keeps going
       block.duration = durationVal;
       delete block.baseStart; delete block.baseDuration; // an edit sets its usual time
     } else {
-      block = mkBlock(titleVal, null, startVal, durationVal, formIsBuffer, []);
+      block = mkBlock(titleVal, null, timed ? startVal : null, durationVal, formIsBuffer, []);
       state.blocks.push(block);
     }
     const wasOnce = block.repeat === "once";
@@ -3664,7 +3690,7 @@
       block.subtasks = formSubtasks.filter(s => s.title.trim().length > 0).map(s => ({ id: s.id, title: s.title.trim(), est: s.est, done: !!s.done }));
 
       const addBufferChk = document.getElementById("bd_addBuffer");
-      if (addBufferChk && addBufferChk.checked){
+      if (addBufferChk && addBufferChk.checked && !isAnytime(block)){
         const bufMin = parseDurationFlexible(document.getElementById("bd_bufferMin").value) || 5;
         const point = block.start + block.duration;
         const buf = copyRepeat(block, mkBuffer(point, bufMin));
@@ -4224,6 +4250,7 @@
     const list = [];
     const cur = getCurrentBlock();
     if (cur) list.push({ kind: "block", id: cur.id, title: cur.title, icon: catFor(cur).icon || "☀️", mins: Math.max(5, Math.min(120, Math.ceil(timeInfo(cur).remaining))) });
+    sortedBlocks().filter(b => isAnytime(b) && b.status === "pending" && !b.isBuffer).slice(0, 3).forEach(b => list.push({ kind: "block", id: b.id, title: b.title, icon: catFor(b).icon || "☀️", mins: b.duration }));
     state.todos.filter(t => !t.done).slice(0, 8).forEach(t => list.push({ kind: "todo", id: t.id, title: t.title, icon: "🌱" }));
     list.push({ kind: "none", id: "", title: "Just focus", icon: buddyEmoji() });
     return list;
