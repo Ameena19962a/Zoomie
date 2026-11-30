@@ -101,6 +101,13 @@
   body[data-bg-pattern="suns"]::before{ background-size: 140px 140px; background-position: 0 0; opacity:.85; }
   body[data-bg-pattern="suns"]::after{ background-size: 220px 220px; background-position: 60px 80px; opacity:.5; transform:scale(1.3); }
 
+  /* Night: soft monotone stars, white and pale grey only. */
+  body[data-bg-pattern="nightstars"]::before, body[data-bg-pattern="nightstars"]::after{
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cpath d='M18 11 L19.1 14.9 L23 16 L19.1 17.1 L18 21 L16.9 17.1 L13 16 L16.9 14.9 Z' fill='%23eef3fa' opacity='0.9'/%3E%3Cpath d='M78 26.5 L78.77 29.23 L81.5 30 L78.77 30.77 L78 33.5 L77.23 30.77 L74.5 30 L77.23 29.23 Z' fill='%23c9d4e3' opacity='0.8'/%3E%3Cpath d='M46 69.8 L46.924 73.076 L50.2 74 L46.924 74.924 L46 78.2 L45.076 74.924 L41.8 74 L45.076 73.076 Z' fill='%23eef3fa' opacity='0.75'/%3E%3Cpath d='M102 93 L102.66 95.34 L105 96 L102.66 96.66 L102 99 L101.34 96.66 L99 96 L101.34 95.34 Z' fill='%23c9d4e3' opacity='0.7'/%3E%3Cpath d='M14 101.4 L14.572 103.428 L16.6 104 L14.572 104.572 L14 106.6 L13.428 104.572 L11.4 104 L13.428 103.428 Z' fill='%23dfe6f0' opacity='0.6'/%3E%3Ccircle cx='58' cy='12' r='1.1' fill='%23eef3fa' opacity='0.8'/%3E%3Ccircle cx='100' cy='58' r='0.9' fill='%23eef3fa' opacity='0.7'/%3E%3Ccircle cx='30' cy='46' r='0.8' fill='%23eef3fa' opacity='0.6'/%3E%3Ccircle cx='88' cy='110' r='1.2' fill='%23eef3fa' opacity='0.7'/%3E%3Ccircle cx='66' cy='96' r='0.7' fill='%23eef3fa' opacity='0.5'/%3E%3Ccircle cx='6' cy='64' r='1' fill='%23eef3fa' opacity='0.6'/%3E%3Ccircle cx='112' cy='10' r='0.8' fill='%23eef3fa' opacity='0.6'/%3E%3C/svg%3E");
+  }
+  body[data-bg-pattern="nightstars"]::before{ background-size: 140px 140px; background-position: 0 0; opacity:.6; }
+  body[data-bg-pattern="nightstars"]::after{ background-size: 230px 230px; background-position: 70px 90px; opacity:.35; transform:scale(1.3); }
+
   @media not (prefers-reduced-motion: reduce){
     body[data-bg-pattern]::before{ animation: sparkleTwinkle 5s ease-in-out infinite; }
     body[data-bg-pattern]::after{ animation: sparkleTwinkle 7s ease-in-out infinite 1.5s; }
@@ -1042,7 +1049,7 @@
     sage:     { label: "Sage",        accent: "#4f7a5a", focusRing: "#3c6a48", bg: "#f1f5ef", card: "#fbfdfa", text: "#253226", muted: "#5b6b5c", muted2: "#627262", border: "#d7e3d4", track: "#e3ece0", bgPattern: "leaves", colors: ["#5f8f6a", "#8aa36b", "#4f8a86", "#a39264"] },
     lavender: { label: "Lavender",    accent: "#6d5a9c", focusRing: "#5a4889", bg: "#f5f2fa", card: "#fdfcff", text: "#2d2640", muted: "#665c7d", muted2: "#6c6283", border: "#e2dcef", track: "#ebe6f4", bgPattern: "stars", colors: ["#7d68b0", "#a084c4", "#6a7fb8", "#b07aa8"] },
     peach:    { label: "Peach",       accent: "#a5583a", focusRing: "#8f4a2f", bg: "#fdf4ee", card: "#fffbf8", text: "#3d2a22", muted: "#76584b", muted2: "#7b5e50", border: "#f0ddd0", track: "#f7e7dc", bgPattern: "suns", colors: ["#d07a55", "#c99a5b", "#b8696f", "#8f9a6a"] },
-    night:    { label: "Night",       accent: "#9db8d9", onAccent: "#121821", focusRing: "#bcd3ee", bg: "#16181d", card: "#1f2229", text: "#e8e6e1", muted: "#a9adb6", muted2: "#9da1aa", border: "#33373f", track: "#2a2e36", danger: "#e0a172", dark: true, colors: ["#7fa6d1", "#c9a46b", "#82b394", "#b199cf"] }
+    night:    { bgPattern: "nightstars", label: "Night",       accent: "#9db8d9", onAccent: "#121821", focusRing: "#bcd3ee", bg: "#16181d", card: "#1f2229", text: "#e8e6e1", muted: "#a9adb6", muted2: "#9da1aa", border: "#33373f", track: "#2a2e36", danger: "#e0a172", dark: true, colors: ["#7fa6d1", "#c9a46b", "#82b394", "#b199cf"] }
   };
   function applyColorTheme(key){
     const theme = COLOR_THEMES[key] || COLOR_THEMES.mixed;
