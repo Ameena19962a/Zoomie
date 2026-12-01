@@ -551,6 +551,9 @@
   /* ---------- Look & feel ---------- */
   .seg.choice{ border:1px solid var(--border); border-radius:999px; padding:4px; width:100%; margin-bottom:14px; }
   .seg.choice button{ flex:1; }
+  /* Four "Happens" choices: one row when there's room, two by two on narrow phones. */
+  #bd_repeat{ display:grid; grid-template-columns:repeat(4, auto); }
+  @media (max-width: 400px){ #bd_repeat{ grid-template-columns:1fr 1fr; border-radius:16px; } }
   .tab-order-row{ display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--border); font-size:14px; }
   .tab-order-row:last-child{ border-bottom:none; }
   .tab-order-row .name{ flex:1; font-weight:600; }
@@ -685,6 +688,10 @@
   .timeline-toolbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; gap:10px; flex-wrap:wrap; }
   .timeline-list{ display:flex; flex-direction:column; }
   .tl-gap{ display:flex; align-items:center; justify-content:center; padding:2px 0; }
+  .later-tasks{ margin-top:12px; border:1px dashed var(--border); border-radius:12px; padding:8px 12px; }
+  .later-tasks summary{ cursor:pointer; font-weight:700; font-size:14px; color:var(--muted); }
+  .later-tasks ul{ list-style:none; margin:8px 0 2px; padding:0; display:flex; flex-direction:column; gap:6px; }
+  .later-tasks li{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14.5px; }
   .tl-gap button{
     font-size:11px; color:var(--muted); background:transparent; border:1px dashed var(--border);
     border-radius:999px; padding:3px 10px;
@@ -1024,6 +1031,10 @@
     const h = Math.floor(min / 60), r = min % 60;
     return plural(h, "hour") + (r ? " " + plural(r, "minute") : "");
   }
+  function tomorrowStr(){
+    const d = new Date(); d.setDate(d.getDate() + 1);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
   function todayStr(){
     const d = new Date();
     return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
@@ -1273,10 +1284,18 @@
 
   // New day: repeating blocks come back unticked, past one-offs go, and
   // finished to-dos leave the list (they're already in the Done history).
+  // A new day: unfinished tasks are never thrown away. One day tasks from earlier days
+  // carry over to today (finished ones are already in the Done list, so they go).
   function rollOverDay(){
     const today = todayStr();
-    state.blocks = state.blocks.filter(b => !(b.repeat === "once" && b.date && b.date < today));
+    const past = (b) => b.repeat === "once" && b.date && b.date < today;
+    state.blocks = state.blocks.filter(b => !(past(b) && (b.status === "done" || b.isBuffer)));
     state.blocks.forEach(b => {
+      if (past(b)){
+        b.date = today;
+        // its old time has passed, so it becomes Anytime instead of showing a stale time
+        if (b.start != null && !b.anytime){ b.start = null; b.anytime = true; }
+      }
       if (b.baseStart !== undefined){ b.start = b.baseStart; b.duration = b.baseDuration; delete b.baseStart; delete b.baseDuration; }
       if (b.anytime) b.start = null;
       b.status = "pending"; (b.subtasks || []).forEach(s => { s.done = false; });
@@ -1614,7 +1633,7 @@
     const paused = running && running !== b && running.anytime ? running : null;
     if (!b.anytime) todayOnly(b);
     if (paused) paused.start = null;
-    b.start = Math.round(state.simNow);
+    b.start = Math.floor(state.simNow); // round down, so a just-started task is already running
     commit();
     showNotice('Started "' + b.title + '".' + (paused ? ' "' + paused.title + '" is back in your list.' : ''), () => {
       before.forEach(([x, s]) => { x.start = s; });
@@ -1958,6 +1977,10 @@
   }
 
   const openStepBlocks = new Set();
+  let laterOpen = false;
+  document.getElementById("timelineList").addEventListener("toggle", (e) => {
+    if (e.target.classList && e.target.classList.contains("later-tasks")) laterOpen = e.target.open;
+  }, true);
   function renderTimeline(){
     const list = sortedBlocks();
     const cur = getCurrentBlock();
@@ -2023,7 +2046,14 @@
       if (!isAnytime(block)) html += '<div class="tl-gap"><button type="button" data-action="insert-buffer" data-after="' + block.id + '" aria-label="Add a 5 minute break here" title="Add a 5 minute break">+ break</button></div>';
     });
 
-    el.innerHTML = html || '<p style="color:var(--muted);font-size:13px;">No tasks yet. Tap "+ New task" to add one.</p>';
+    const later = state.blocks.filter(b => b.repeat === "once" && b.date && b.date > todayStr());
+    const laterHtml = later.length
+      ? '<details class="later-tasks"' + (laterOpen ? ' open' : '') + '><summary>Tomorrow (' + later.length + ')</summary><ul>' +
+          later.map(b => '<li><span>' + escapeHtml(b.title) + (b.start != null && !b.anytime ? ' <span class="block-dur">' + fmtClock(b.start) + '</span>' : '') + '</span>' +
+            '<button type="button" class="icon-mini" data-action="edit" data-id="' + b.id + '" aria-label="Edit ' + escapeAttr(b.title) + '">✏️</button></li>').join('') +
+        '</ul></details>'
+      : '';
+    el.innerHTML = (html || '<p style="color:var(--muted);font-size:13px;">No tasks yet. Tap "+ New task" to add one.</p>') + laterHtml;
   }
 
   function escapeHtml(s){
@@ -3412,6 +3442,7 @@
   const DAY_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   const DAY_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
   function repeatLabel(b){
+    if (b.repeat === "once" && b.date && b.date > todayStr()) return b.date === tomorrowStr() ? "tomorrow" : b.date;
     if (b.repeat === "daily") return "Every day";
     if (b.repeat === "weekly"){
       const d = WEEK_ORDER.filter(i => b.days.includes(i));
@@ -3423,7 +3454,7 @@
   }
   function repeatFieldHtml(){
     return '<div class="field"><label>Happens</label>' +
-      segHtml("bd_repeat", [["once", "Just today"], ["daily", "Every day"], ["weekly", "Some days"]], formRepeat, "repeat") +
+      segHtml("bd_repeat", [["once", "Today"], ["tomorrow", "Tomorrow"], ["daily", "Every day"], ["weekly", "Some days"]], formRepeat, "repeat") +
       '<div class="day-picks" id="bd_days"' + (formRepeat === "weekly" ? "" : " hidden") + '>' +
         WEEK_ORDER.map(i => '<button type="button" class="day-pick' + (formDays.includes(i) ? ' on' : '') + '" data-day="' + i + '" aria-pressed="' + formDays.includes(i) + '" aria-label="' + DAY_LONG[i] + '">' + DAY_SHORT[i].charAt(0) + '</button>').join('') +
       '</div>' +
@@ -3432,7 +3463,7 @@
   }
 
   function openBlockForm(block){
-    formRepeat = block ? block.repeat : "once";
+    formRepeat = block ? (block.repeat === "once" && block.date && block.date > todayStr() ? "tomorrow" : block.repeat) : "once";
     formDays = block && block.days.length ? block.days.slice() : [new Date().getDay()];
     formEditingId = block ? block.id : null;
     formIsBuffer = block ? block.isBuffer : false;
@@ -3678,11 +3709,12 @@
       block = mkBlock(titleVal, null, timed ? startVal : null, durationVal, formIsBuffer, []);
       state.blocks.push(block);
     }
-    const wasOnce = block.repeat === "once";
-    block.repeat = formRepeat;
+    block.repeat = formRepeat === "tomorrow" ? "once" : formRepeat;
     block.days = formRepeat === "weekly" ? formDays.slice() : [];
-    block.date = formRepeat === "once" ? (wasOnce && block.date ? block.date : todayStr()) : null;
-    if (!blockIsToday(block)) showNotice('Saved. "' + block.title + '" will show up on ' + repeatLabel(block) + '.');
+    block.date = formRepeat === "tomorrow" ? tomorrowStr() : formRepeat === "once" ? todayStr() : null;
+    if (!blockIsToday(block)) showNotice(repeatLabel(block) === "tomorrow"
+      ? 'Saved for tomorrow. "' + block.title + '" will be in your list in the morning.'
+      : 'Saved. "' + block.title + '" will show up on ' + repeatLabel(block) + '.');
 
     if (!formIsBuffer){
       block.categoryId = document.getElementById("bd_category").value || (state.categories[0] ? state.categories[0].id : null);
